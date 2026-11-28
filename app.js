@@ -11,12 +11,20 @@ const AUTO_REFRESH_MS = 2 * 60 * 1000;
 // 建立地圖，中心點設在台北市，縮放等級 13
 const map = L.map("map", { preferCanvas: true }).setView([25.04, 121.54], 13);
 
-// 底圖用 CARTO 淺色地圖（地圖資料來自 OpenStreetMap）
-L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
+// 底圖：預設用內政部國土測繪中心的「臺灣通用電子地圖」（免費、不需金鑰、中文地名）
+const nlscMap = L.tileLayer("https://wmts.nlsc.gov.tw/wmts/EMAP/default/GoogleMapsCompatible/{z}/{y}/{x}", {
   maxZoom: 19,
-  subdomains: "abcd",
-  attribution: "© OpenStreetMap 貢獻者 © CARTO",
-}).addTo(map);
+  attribution: "底圖 © 內政部國土測繪中心",
+});
+
+// 備用底圖：Esri 淺灰底圖（萬一上面那張打不開，可在地圖右上角切換）
+const grayMap = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
+  maxZoom: 16,
+  attribution: "底圖 © Esri",
+});
+
+nlscMap.addTo(map);
+L.control.layers({ "臺灣通用電子地圖": nlscMap, "淺灰底圖（備用）": grayMap }).addTo(map);
 
 // 存放站點圖層和所有站點資料
 const stationLayer = L.layerGroup().addTo(map);
